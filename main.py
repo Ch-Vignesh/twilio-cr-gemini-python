@@ -2,7 +2,7 @@ import os
 import json
 import uvicorn
 import google.generativeai as genai
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import Response
 from dotenv import load_dotenv
 
@@ -56,10 +56,10 @@ async def gemini_response(chat_session, user_prompt):
     return response.text
 
 @app.post("/twiml")
-async def twiml_endpoint():
-    """Endpoint that returns TwiML for Twilio to connect to the WebSocket"""
-    # Note: Twilio ConversationRelay has built-in TTS. We specify a provider and voice.
-    # You can change 'ElevenLabs' to 'Amazon' or 'Google' if you prefer their TTS.
+async def twiml_endpoint(request: Request):
+    form_data = await request.form()
+    print("Twilio POST Data:", dict(form_data))
+
     xml_response = f"""<?xml version="1.0" encoding="UTF-8"?>
     <Response>
     <Connect>
